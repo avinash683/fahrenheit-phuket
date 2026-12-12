@@ -1,0 +1,31 @@
+# Local:      docker compose up -d db        (just Postgres, then `pnpm dev`)
+# Everything: docker compose --profile full up -d --build  (Postgres + website on :3000)
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: fahrenheit
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  web:
+    build: .
+    restart: unless-stopped
+    depends_on: [db]
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@db:5432/fahrenheit
+    ports:
+      - '3000:3000'
+    volumes:
+      - media:/app/media
+    profiles: [full]
+
+volumes:
+  pgdata:
+  media:

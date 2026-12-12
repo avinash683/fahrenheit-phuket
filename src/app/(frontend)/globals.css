@@ -1,0 +1,129 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/playfair-display/wght-italic.css';
+@import '@fontsource-variable/playfair-display/wght.css';
+@import '@fontsource-variable/montserrat/wght.css';
+@import '@fontsource-variable/noto-sans-thai/wght.css';
+
+/*
+ * Fahrenheit brand (brand identity guide):
+ *   cream #f7f1e1 · gold #c09136 · brown #66371b · olive #393916
+ *   Playfair Display Italic (headlines) · Montserrat (body) · Noto Sans Thai (Thai)
+ *
+ * Colours are semantic so a whole section can switch palette with one class:
+ *   base = background, raised/sunken = surfaces, fg = text, muted = secondary text,
+ *   warm/cool = accents, gold = decorative only (too light for small text on cream).
+ */
+@theme {
+  --color-base: #f7f1e1;
+  --color-raised: #efe5cc;
+  --color-sunken: #e6d9b8;
+  --color-fg: #393916;
+  --color-muted: #5d5c3e;
+  --color-warm: #66371b;
+  --color-cool: #7a5c22;
+  --color-gold: #c09136;
+
+  --color-brand-cream: #f7f1e1;
+  --color-brand-gold: #c09136;
+  --color-brand-brown: #66371b;
+  --color-brand-olive: #393916;
+
+  --font-display: 'Playfair Display Variable', 'Noto Sans Thai Variable', Georgia, serif;
+  --font-sans: 'Montserrat Variable', 'Noto Sans Thai Variable', 'PingFang SC', system-ui, sans-serif;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Olive sections (like the Day Pass posters). */
+.scope-dark {
+  --color-base: #393916;
+  --color-raised: #44451f;
+  --color-sunken: #2e2e11;
+  --color-fg: #f7f1e1;
+  --color-muted: #d3caae;
+  --color-warm: #dcb763;
+  --color-cool: #dcb763;
+  color: var(--color-fg);
+}
+/* Brown sections. */
+.scope-brown {
+  --color-base: #66371b;
+  --color-raised: #74411f;
+  --color-sunken: #552c14;
+  --color-fg: #f7f1e1;
+  --color-muted: #ead9c4;
+  --color-warm: #ecc77f;
+  --color-cool: #ecc77f;
+  color: var(--color-fg);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-base text-fg font-sans antialiased;
+  }
+  ::selection {
+    background: var(--color-brand-gold);
+    color: var(--color-brand-olive);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand-gold);
+    outline-offset: 3px;
+  }
+}
+
+/* Signature element: a fine gold rule. */
+@utility gold-line {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--color-brand-gold) 20%, var(--color-brand-gold) 80%, transparent);
+}
+@utility eyebrow {
+  @apply text-[11px] font-semibold tracking-[0.24em] uppercase text-warm;
+}
+@utility h-display {
+  @apply font-display italic font-medium leading-[1.02] tracking-[-0.01em];
+}
+@utility btn {
+  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-7 text-sm font-semibold tracking-wide transition-colors duration-200;
+}
+/* Primary: olive on cream, cream on olive — always ≥10:1 contrast. */
+@utility btn-hot {
+  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-7 text-sm font-semibold tracking-wide transition-colors duration-200 bg-fg text-base hover:bg-warm hover:text-base;
+}
+@utility btn-ghost {
+  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-7 text-sm font-semibold tracking-wide transition-colors duration-200 border border-fg/30 text-fg hover:border-fg;
+}
+@utility field {
+  @apply w-full rounded-xl border border-fg/20 bg-base px-4 py-3.5 text-base text-fg placeholder:text-muted/70 transition-colors focus:border-gold focus:outline-none;
+}
+@utility chip {
+  @apply inline-flex min-h-11 items-center justify-center rounded-full border px-4 text-sm font-medium transition-colors;
+}
+@utility section {
+  @apply mx-auto w-full max-w-[1280px] px-5 sm:px-8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes ticker {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.ticker {
+  animation: ticker 45s linear infinite;
+}

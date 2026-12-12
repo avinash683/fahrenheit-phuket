@@ -1,0 +1,98 @@
+# Fahrenheit Phuket — website + admin
+
+Website and back office for **Fahrenheit — Phuket Retreat Center** (sauna · steam · ice bath · hot & cold onsen · healthy food, Chalong).
+Design follows the Fahrenheit brand identity: cream `#f7f1e1`, gold `#c09136`, brown `#66371b`, olive `#393916`; Playfair Display Italic, Montserrat, Noto Sans Thai; logo vectors in `public/brand/` and `src/components/Logo.tsx`.
+Everything on the site — prices, promotions, texts, photos, section order, contact details,
+booking rules — is edited by the team at **`/admin`** with one login. No code changes needed.
+
+**Stack:** Next.js 16 (App Router) · Payload CMS 3 (admin + API, same app) · PostgreSQL · Tailwind CSS 4 · TypeScript
+
+---
+
+## What's inside
+
+| Area | Where it's edited (`/admin`) |
+| --- | --- |
+| Hero headline, text, buttons, photo/video | Content → **Home page** → Hero |
+| **Section order, show/hide, titles & texts, menu labels** | Content → **Home page** → Sections & order (drag to reorder) |
+| Thermal journey steps | Home page → Thermal journey steps |
+| Floor map (drawn) or uploaded floor plan | Home page → Floor map |
+| Facilities (sauna, ice baths, pools…) | Content → **Facilities** |
+| Day passes, memberships, spa packages + prices | Prices → **Pricing & memberships** |
+| Spa & massage menu (durations + prices) | Prices → **Spa & massage menu** |
+| Food: lunch/dinner sets, drinks, diet options (vegan, keto, protein…) | Content → **Food & drinks** |
+| Promotion banner (with start/end dates) | Prices → **Promotions** |
+| Photo & video gallery (files or YouTube) | Content → **Photo & video gallery** |
+| Phone, WhatsApp, LINE, Instagram, address, Google Maps, opening hours, policies, SEO | Settings → **Contact, hours & booking** |
+| Booking rules: first/last arrival, slot length, guests per slot, closed dates | Settings → Contact, hours & booking → Online booking |
+| **Reservations** (confirm / cancel / arrived / no-show) | Reservations |
+| Team logins & roles | Settings → **Team** |
+
+- **Languages:** English, ไทย, Русский, 中文. Switch *Locale* (top right of the admin) to type each translation. Empty translations fall back to English.
+- **Online reservations:** guests pick a pass/treatment, date, time slot (live availability, capacity per slot, Phuket time) and leave WhatsApp/phone. The booking lands in *Reservations* as **Pending** with a reference like `FH-7K3QX9`; the guest can send that reference to your WhatsApp in one tap. Optional email alert to staff (see `.env`).
+- **Roles:** *Admin* (everything), *Editor* (prices, promos, content), *Reception* (reservations only).
+- Changes go live as soon as you press **Save**.
+
+> Seeded content comes from fahrenheit-phuket.com and the Fahrenheit brand identity (Dec 2026): **Day Pass Full Board 1,750 THB** and **Half Board 1,200 THB** with their inclusions, lunch/dinner sets, and four brand photos.
+> The **spa menu items are placeholders** (no prices) — replace them or hide the Spa section. A **Monthly Membership** is saved but hidden until it has a price. Facility temperatures are empty; add them if you want them shown.
+
+---
+
+## Run it locally
+
+Requirements: **Node 22+**, **pnpm** (`corepack enable`), **Docker** (for Postgres) — or any Postgres 14+.
+
+```bash
+cp .env.example .env              # then set PAYLOAD_SECRET (openssl rand -hex 32)
+docker compose up -d db           # starts Postgres on :5432
+pnpm install
+pnpm seed                         # creates Fahrenheit's content + first admin (prints the password)
+pnpm dev                          # http://localhost:3000   ·   admin: http://localhost:3000/admin
+```
+
+Choose the first admin's login with `SEED_ADMIN_EMAIL=… SEED_ADMIN_PASSWORD=… pnpm seed`.
+`pnpm seed` is safe to run again — it never duplicates or overwrites lists you've edited
+(it does refresh *Contact/Hours* and *Home page* text, so don't re-run it on a live site).
+
+## Deploy
+
+Any Node host or VPS with Postgres works (Railway, Render, Fly.io, DigitalOcean, a VPS with Docker…).
+
+**Docker (simplest, one server):**
+```bash
+cp .env.example .env    # set PAYLOAD_SECRET, NEXT_PUBLIC_SERVER_URL=https://your-domain
+docker compose --profile full up -d --build   # Postgres + website on :3000 (put Nginx/Caddy in front for HTTPS)
+```
+Then seed once from your machine pointing `DATABASE_URL` at the server DB, or log in at `/admin` and create the first user.
+
+**Any Node host:** set the env vars from `.env.example`, `pnpm build`, `pnpm start`.
+Database migrations (`src/migrations`) run automatically on start in production.
+
+**Uploads:** photos/videos are saved to `./media`. On Docker that's a volume. On hosts without a
+persistent disk (Vercel etc.) add a storage adapter, e.g. `@payloadcms/storage-s3` (S3/R2) — 10 lines in `payload.config.ts`.
+
+### Changing the data model
+Edit a collection/global → `pnpm generate:types` → `pnpm payload migrate:create <name>` → commit the new file in `src/migrations`.
+
+---
+
+## Project map
+
+```
+src/
+  app/(frontend)/[locale]/   public website (/en /th /ru /zh), proxy.ts picks the language
+  app/(payload)/             admin + REST/GraphQL API (generated by Payload — don't edit)
+  collections/               Bookings, Passes, Treatments, Promotions, Facilities, Gallery, Media, Users
+  globals/                   HomePage (sections, hero, journey, floor map), SiteSettings (contact, hours, booking rules)
+  endpoints/bookings.ts      POST /api/bookings/reserve · GET /api/bookings/availability?date=YYYY-MM-DD
+  lib/                       availability (slots/capacity), Phuket time, data loading, rate limit
+  components/                website sections
+  admin/                     admin dashboard panel, section row labels
+  i18n.ts                    fixed interface words in 4 languages (buttons, form labels)
+  seed/index.ts              starting content
+```
+
+### Booking API
+- `GET /api/bookings/availability?date=2026-12-20` → slots with remaining capacity.
+- `POST /api/bookings/reserve` → `{ date, time, guests, item?, name, phone, email?, hotel?, notes?, acceptedPolicies: true, locale }`.
+  Validated (zod), rate-limited per IP, honeypot-protected, double-checks capacity after insert. The public can never read bookings.
