@@ -40,6 +40,10 @@ booking rules — is edited by the team at **`/admin`** with one login. No code 
 
 ## Run it locally
 
+**Easiest (Windows, only Docker Desktop needed):** double-click `start-local.bat`. It starts Docker, the database and the site, loads the starter content and opens http://localhost:3000 (admin: `admin@example.com` / `Fahrenheit-Local-1` unless you set `SEED_ADMIN_*`). Same thing on any OS: `docker compose --profile dev up -d`.
+
+**With Node on your machine:**
+
 Requirements: **Node 22+**, **pnpm** (`corepack enable`), **Docker** (for Postgres) — or any Postgres 14+.
 
 ```bash
