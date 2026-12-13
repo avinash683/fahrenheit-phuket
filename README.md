@@ -68,6 +68,8 @@ Choose the first admin's login with `SEED_ADMIN_EMAIL=â€¦ SEED_ADMIN_PASSWORD=â€
    - optional: `BOOKING_NOTIFY_EMAIL` + `SMTP_*` for booking emails
 4. **Deploy** (or *Redeploy* after adding the variables). Admin: `https://<your-site>/admin`.
 
+The build checks these first and stops with plain instructions if one is missing (`PAYLOAD_SECRET`, a Neon/Postgres database, Blob).
+
 Notes: connect the Blob store **before** the first deploy so the starter photos land in Blob. The seed only runs on an empty database, so later deploys never overwrite what the team edited (force it with `FORCE_SEED=1`).
 Vercel's Hobby plan is for non-commercial use; a live business site needs Vercel Pro.
 

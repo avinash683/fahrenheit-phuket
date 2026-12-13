@@ -17,6 +17,7 @@ import { Promotions } from './collections/Promotions'
 import { Treatments } from './collections/Treatments'
 import { Users } from './collections/Users'
 import { HomePage } from './globals/HomePage'
+import { databaseUrl } from './lib/env'
 import { allowedOrigins, siteUrl } from './lib/siteUrl'
 import { migrations } from './migrations'
 import { SiteSettings } from './globals/SiteSettings'
@@ -54,7 +55,7 @@ export default buildConfig({
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   db: postgresAdapter({
-    pool: { connectionString: process.env.DATABASE_URL || process.env.POSTGRES_URL || '' },
+    pool: { connectionString: databaseUrl() },
     // Dev: schema auto-syncs. Production: migrations in src/migrations run on start (Docker/Node),
     // or during the build on Vercel (`vercel-build` script) so serverless functions never race.
     push: process.env.NODE_ENV !== 'production',

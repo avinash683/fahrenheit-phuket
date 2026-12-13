@@ -14,7 +14,7 @@
     "start": "cross-env NODE_OPTIONS=--no-deprecation next start",
     "seed": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/index.ts",
     "typecheck": "tsc --noEmit",
-    "vercel-build": "cross-env NODE_OPTIONS=--no-deprecation payload migrate && pnpm seed && next build"
+    "vercel-build": "node scripts/vercel-build.mjs"
   },
   "dependencies": {
     "@fontsource-variable/montserrat": "^5.3.1",

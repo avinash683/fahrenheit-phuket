@@ -44,7 +44,9 @@ if (await isEmpty('users')) {
 // ── Brand photos (from the Fahrenheit brand identity PDF) ──────
 const assets = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'assets')
 const photo: Record<string, number | undefined> = {}
-if (await isEmpty('media')) {
+if (process.env.VERCEL && !process.env.BLOB_READ_WRITE_TOKEN) {
+  log('Skipping brand photos: connect a Vercel Blob store and redeploy to add them.')
+} else if (await isEmpty('media')) {
   const files: [string, string][] = [
     ['sauna', 'Guest relaxing in the wooden sauna'],
     ['cold-tub', 'Stepping into the wooden cold-plunge tub'],
