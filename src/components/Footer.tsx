@@ -85,7 +85,7 @@ export function WhatsAppFab({ settings, t }: { settings: SiteSetting; t: Dict })
       target="_blank"
       rel="noopener"
       aria-label="WhatsApp"
-      className="fixed bottom-5 right-5 z-30 flex size-14 items-center justify-center rounded-full bg-[#25D366] text-[#0b2a14] shadow-[0_12px_32px_rgba(0,0,0,0.45)] transition-transform hover:scale-105"
+      className="fixed bottom-5 right-5 z-30 flex size-14 items-center justify-center rounded-full bg-[#25D366] text-[#0b2a14] shadow-[0_12px_32px_rgba(0,0,0,0.45)] transition-[scale] duration-200 ease-out-soft hover:scale-105 motion-reduce:hover:scale-100"
     >
       <Icon name="whatsapp" size={26} />
     </a>

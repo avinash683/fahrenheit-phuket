@@ -55,7 +55,7 @@ export function FloorMap({ home, meta }: { home: Home; meta: SectionMeta }) {
                 )}
                 <span className="h-display px-2 text-center text-3xl sm:text-4xl">{home.mapCenter}</span>
                 {home.mapCenterRight && (
-                  <span className="flex size-20 items-center justify-center rounded-full border border-cool/60 bg-cool/10 p-2 text-center text-xs text-cool sm:size-24">
+                  <span className="flex size-20 items-center justify-center rounded-full border border-cool/60 bg-cool/10 p-2 text-center text-xs text-fg sm:size-24">
                     {home.mapCenterRight}
                   </span>
                 )}

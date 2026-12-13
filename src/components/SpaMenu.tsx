@@ -50,7 +50,7 @@ export function SpaMenu({ items, t, locale, meta }: { items: Treatment[]; t: Dic
                 </h3>
                 {tr.provider && <span className="text-[11px] uppercase tracking-[0.16em] text-muted">{tr.provider}</span>}
               </div>
-              {tr.description && <p className="max-w-xl text-[15px] leading-relaxed text-fg/70">{tr.description}</p>}
+              {tr.description && <p className="max-w-xl text-[15px] leading-relaxed text-fg/80">{tr.description}</p>}
               <div className="flex flex-wrap gap-2">
                 {(tr.options ?? []).map((o) => (
                   <button

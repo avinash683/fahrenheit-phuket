@@ -70,8 +70,9 @@
     background: var(--color-brand-gold);
     color: var(--color-brand-olive);
   }
+  /* Focus uses the scope's text colour: olive on cream, cream on olive/brown (≥7:1). */
   :focus-visible {
-    outline: 2px solid var(--color-brand-gold);
+    outline: 2px solid var(--color-fg);
     outline-offset: 3px;
   }
 }
@@ -87,35 +88,41 @@
 @utility h-display {
   @apply font-display italic font-medium leading-[1.02] tracking-[-0.01em];
 }
+@utility press {
+  transition-property: color, background-color, border-color, transform;
+  transition-duration: 160ms;
+  transition-timing-function: var(--ease-out-soft);
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+}
 @utility btn {
-  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-7 text-sm font-semibold tracking-wide transition-colors duration-200;
+  @apply press inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-7 text-sm font-semibold tracking-wide;
 }
 /* Primary: olive on cream, cream on olive — always ≥10:1 contrast. */
 @utility btn-hot {
-  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-7 text-sm font-semibold tracking-wide transition-colors duration-200 bg-fg text-base hover:bg-warm hover:text-base;
+  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-7 text-sm font-semibold tracking-wide press bg-fg text-base hover:bg-warm hover:text-base;
 }
 @utility btn-ghost {
-  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-7 text-sm font-semibold tracking-wide transition-colors duration-200 border border-fg/30 text-fg hover:border-fg;
+  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-7 text-sm font-semibold tracking-wide press border border-fg/30 text-fg hover:border-fg;
 }
 @utility field {
-  @apply w-full rounded-xl border border-fg/20 bg-base px-4 py-3.5 text-base text-fg placeholder:text-muted/70 transition-colors focus:border-gold focus:outline-none;
+  @apply w-full rounded-xl border border-fg/20 bg-base px-4 py-3.5 text-base text-fg placeholder:text-muted transition-colors focus:border-fg;
 }
 @utility chip {
-  @apply inline-flex min-h-11 items-center justify-center rounded-full border px-4 text-sm font-medium transition-colors;
+  @apply inline-flex min-h-11 items-center justify-center rounded-full border px-4 text-sm font-medium press;
 }
 @utility section {
   @apply mx-auto w-full max-w-[1280px] px-5 sm:px-8;
 }
 
+/* Reduced motion: keep fades and colour changes, drop movement. */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
+  .press:active {
+    transform: none;
   }
 }
 
@@ -124,6 +131,8 @@
     transform: translateX(-50%);
   }
 }
-.ticker {
-  animation: ticker 45s linear infinite;
+@media (prefers-reduced-motion: no-preference) {
+  .ticker {
+    animation: ticker 45s linear infinite;
+  }
 }

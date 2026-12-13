@@ -272,7 +272,7 @@ export function BookingForm({ t, locale, options, whatsapp, maxDaysAhead }: Prop
       </div>
 
       <label className="flex items-start gap-3 text-[15px] text-fg/85">
-        <input name="accept" type="checkbox" required className="mt-1 size-5 accent-warm" />
+        <input name="accept" type="checkbox" required className="mt-0.5 size-6 shrink-0 accent-warm" />
         <span>
           {t.form.accept} —{' '}
           <a href="#policies" className="underline underline-offset-4">

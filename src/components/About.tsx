@@ -12,10 +12,7 @@ export function About({ home, meta }: { home: Home; meta: SectionMeta; t?: Dict 
     <section id={meta.id} className="border-y border-fg/10 bg-raised">
       <div className="section grid gap-12 py-24 sm:py-32 lg:grid-cols-2 lg:gap-20">
         <div className="flex flex-col gap-6">
-          <span className="eyebrow">
-            {meta.num}
-            {meta.eyebrow ? ` — ${meta.eyebrow}` : ''}
-          </span>
+          {meta.eyebrow && <span className="eyebrow">{meta.eyebrow}</span>}
           {meta.title && <h2 className="h-display text-5xl sm:text-7xl">{meta.title}</h2>}
           {meta.intro && <p className="max-w-xl whitespace-pre-line text-lg leading-relaxed text-fg/80">{meta.intro}</p>}
           {!!home.highlights?.length && (

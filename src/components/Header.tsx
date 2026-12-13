@@ -38,7 +38,7 @@ export function Header({ locale, t, brand, hasPromo, nav, bookLabel }: Props) {
 
   return (
     <header
-      className={`fixed inset-x-0 z-40 transition-[background,top,box-shadow] duration-300 ${hasPromo && !scrolled ? 'top-10' : 'top-0'} ${
+      className={`fixed inset-x-0 z-40 top-0 transition-[background-color,translate,box-shadow] duration-200 ease-out-soft motion-reduce:transition-[background-color,box-shadow] ${hasPromo && !scrolled ? 'translate-y-10' : 'translate-y-0'} ${
         solid ? 'bg-base/95 shadow-[0_1px_0_rgba(57,57,22,0.12)] backdrop-blur-xl' : 'scope-dark bg-transparent'
       }`}
     >
@@ -47,7 +47,7 @@ export function Header({ locale, t, brand, hasPromo, nav, bookLabel }: Props) {
           <Mark className="h-9 w-auto text-gold" />
           <span className="flex flex-col">
             <Wordmark className="h-3.5 w-auto" />
-            <span className="mt-1 hidden text-[10px] tracking-[0.08em] text-muted sm:block">Phuket Retreat Center</span>
+            <span className="mt-1 hidden text-[11px] tracking-[0.04em] text-muted sm:block">Phuket Retreat Center</span>
           </span>
         </a>
 

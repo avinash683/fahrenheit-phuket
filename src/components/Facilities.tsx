@@ -4,6 +4,7 @@ import React, { useMemo, useState } from 'react'
 
 import type { Dict } from '@/i18n'
 import type { Facility, Media } from '@/payload-types'
+import { Mark } from './Logo'
 import { SectionHead, type SectionMeta } from './SectionHead'
 
 type Zone = 'heat' | 'cold' | 'water' | 'rest'
@@ -54,11 +55,15 @@ export function Facilities({ items, t, meta }: { items: Facility[]; t: Dict; met
                     src={image.sizes?.card?.url || image.url}
                     alt={image.alt}
                     loading="lazy"
-                    className="size-full object-cover transition-transform duration-700 ease-out-soft group-hover:scale-105"
+                    className="size-full object-cover transition-[scale] duration-500 ease-out-soft group-hover:scale-[1.03] motion-reduce:group-hover:scale-100"
                   />
                 ) : (
-                  <div className="flex size-full items-end p-6" aria-hidden="true">
-                    <span className={`h-display text-7xl ${z.text} opacity-80`}>{f.temperature || t.zones[f.zone as Zone]}</span>
+                  <div className="flex size-full items-center justify-center" aria-hidden="true">
+                    {f.temperature ? (
+                      <span className={`h-display text-7xl ${z.text}`}>{f.temperature}</span>
+                    ) : (
+                      <Mark className={`h-1/4 w-auto ${z.text} opacity-30`} />
+                    )}
                   </div>
                 )}
                 <span className="absolute left-4 top-4 rounded-full bg-base/70 px-3 py-1.5 text-[11px] uppercase tracking-[0.16em] backdrop-blur">
@@ -70,7 +75,7 @@ export function Facilities({ items, t, meta }: { items: Facility[]; t: Dict; met
                   <h3 className="text-xl font-medium">{f.name}</h3>
                   {f.temperature && <span className={`text-sm ${z.text}`}>{f.temperature}</span>}
                 </div>
-                {f.description && <p className="text-[15px] leading-relaxed text-fg/70">{f.description}</p>}
+                {f.description && <p className="text-[15px] leading-relaxed text-fg/80">{f.description}</p>}
                 {f.benefit && <p className={`mt-1 text-[11px] uppercase tracking-[0.18em] ${z.text}`}>{f.benefit}</p>}
               </div>
             </li>

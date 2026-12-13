@@ -52,7 +52,7 @@ export function Pricing({ items, t, locale, meta }: { items: Pass[]; t: Dict; lo
             >
               <div className="flex items-center justify-between gap-3">
                 <span className="text-[11px] uppercase tracking-[0.2em] text-muted">{t.kinds[p.kind]}</span>
-                {hot && <span className="rounded-full bg-warm px-3 py-1 text-[10px] uppercase tracking-[0.16em] text-base">{t.popular}</span>}
+                {hot && <span className="rounded-full bg-warm px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-base">{t.popular}</span>}
               </div>
               <div>
                 <h3 className="h-display text-4xl">{p.name}</h3>
