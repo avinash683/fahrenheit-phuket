@@ -1,5 +1,6 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
+import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import path from 'path'
 import { buildConfig } from 'payload'
@@ -16,6 +17,7 @@ import { Promotions } from './collections/Promotions'
 import { Treatments } from './collections/Treatments'
 import { Users } from './collections/Users'
 import { HomePage } from './globals/HomePage'
+import { allowedOrigins, siteUrl } from './lib/siteUrl'
 import { migrations } from './migrations'
 import { SiteSettings } from './globals/SiteSettings'
 
@@ -25,7 +27,7 @@ const dirname = path.dirname(filename)
 const smtpConfigured = Boolean(process.env.SMTP_HOST)
 
 export default buildConfig({
-  serverURL: process.env.NEXT_PUBLIC_SERVER_URL || '',
+  serverURL: siteUrl(),
   admin: {
     user: Users.slug,
     avatar: 'default',
@@ -52,10 +54,11 @@ export default buildConfig({
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   db: postgresAdapter({
-    pool: { connectionString: process.env.DATABASE_URL || '' },
-    // Dev: schema auto-syncs. Production: migrations in src/migrations run automatically on start.
+    pool: { connectionString: process.env.DATABASE_URL || process.env.POSTGRES_URL || '' },
+    // Dev: schema auto-syncs. Production: migrations in src/migrations run on start (Docker/Node),
+    // or during the build on Vercel (`vercel-build` script) so serverless functions never race.
     push: process.env.NODE_ENV !== 'production',
-    prodMigrations: migrations,
+    prodMigrations: process.env.VERCEL ? undefined : migrations,
   }),
   email: smtpConfigured
     ? nodemailerAdapter({
@@ -69,6 +72,16 @@ export default buildConfig({
       })
     : undefined,
   sharp,
-  cors: [process.env.NEXT_PUBLIC_SERVER_URL || ''].filter(Boolean),
-  csrf: [process.env.NEXT_PUBLIC_SERVER_URL || ''].filter(Boolean),
+  plugins: [
+    // On Vercel (no permanent disk) photos/videos go to Vercel Blob. Elsewhere they stay in ./media.
+    vercelBlobStorage({
+      enabled: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
+      collections: { media: true },
+      token: process.env.BLOB_READ_WRITE_TOKEN,
+      // Upload straight from the browser to Blob, so big videos skip Vercel's 4.5 MB request limit.
+      clientUploads: true,
+    }),
+  ],
+  cors: allowedOrigins(),
+  csrf: allowedOrigins(),
 })

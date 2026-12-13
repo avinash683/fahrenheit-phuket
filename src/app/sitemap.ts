@@ -1,9 +1,11 @@
 import type { MetadataRoute } from 'next'
 
+import { siteUrl } from '@/lib/siteUrl'
+
 import { locales } from '@/i18n'
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const base = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
+  const base = siteUrl()
   return locales.map((l) => ({
     url: `${base}/${l}`,
     changeFrequency: 'weekly',

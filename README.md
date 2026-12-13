@@ -46,30 +46,39 @@ Requirements: **Node 22+**, **pnpm** (`corepack enable`), **Docker** (for Postgr
 cp .env.example .env              # then set PAYLOAD_SECRET (openssl rand -hex 32)
 docker compose up -d db           # starts Postgres on :5432
 pnpm install
-pnpm seed                         # creates Fahrenheit's content + first admin (prints the password)
+SEED_ADMIN_EMAIL=you@example.com SEED_ADMIN_PASSWORD='choose-one' pnpm seed   # content + first admin
 pnpm dev                          # http://localhost:3000   ·   admin: http://localhost:3000/admin
 ```
 
-Choose the first admin's login with `SEED_ADMIN_EMAIL=… SEED_ADMIN_PASSWORD=… pnpm seed`.
-`pnpm seed` is safe to run again — it never duplicates or overwrites lists you've edited
-(it does refresh *Contact/Hours* and *Home page* text, so don't re-run it on a live site).
+Choose the first admin's login with `SEED_ADMIN_EMAIL=… SEED_ADMIN_PASSWORD=… pnpm seed`
+(without them, open `/admin` and create the first user there).
+`pnpm seed` only fills an empty database, so it is safe to run again.
 
 ## Deploy
 
-Any Node host or VPS with Postgres works (Railway, Render, Fly.io, DigitalOcean, a VPS with Docker…).
+### Vercel (recommended)
+1. **Import** the GitHub repo in Vercel → *Add New → Project*. Framework: Next.js (detected). Leave build settings as they are — Vercel runs the `vercel-build` script, which migrates the database, seeds it once and builds.
+2. **Storage** tab of the project:
+   - *Create Database → Neon (Postgres)* → connect to the project. This sets `DATABASE_URL`.
+   - *Create → Blob* → connect to the project. This sets `BLOB_READ_WRITE_TOKEN` (photos & videos are stored there).
+3. **Settings → Environment Variables:**
+   - `PAYLOAD_SECRET` = a long random string (`openssl rand -hex 32`)
+   - `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `SEED_ADMIN_NAME` = the first admin login
+   - `NEXT_PUBLIC_SERVER_URL` = `https://your-domain` once you add a custom domain (optional before that)
+   - optional: `BOOKING_NOTIFY_EMAIL` + `SMTP_*` for booking emails
+4. **Deploy** (or *Redeploy* after adding the variables). Admin: `https://<your-site>/admin`.
 
-**Docker (simplest, one server):**
+Notes: connect the Blob store **before** the first deploy so the starter photos land in Blob. The seed only runs on an empty database, so later deploys never overwrite what the team edited (force it with `FORCE_SEED=1`).
+Vercel's Hobby plan is for non-commercial use; a live business site needs Vercel Pro.
+
+### Docker (one server)
 ```bash
 cp .env.example .env    # set PAYLOAD_SECRET, NEXT_PUBLIC_SERVER_URL=https://your-domain
 docker compose --profile full up -d --build   # Postgres + website on :3000 (put Nginx/Caddy in front for HTTPS)
 ```
-Then seed once from your machine pointing `DATABASE_URL` at the server DB, or log in at `/admin` and create the first user.
+Migrations run automatically on start. Seed once with `pnpm seed` pointed at the server's `DATABASE_URL`, or create the first user at `/admin`.
 
 **Any Node host:** set the env vars from `.env.example`, `pnpm build`, `pnpm start`.
-Database migrations (`src/migrations`) run automatically on start in production.
-
-**Uploads:** photos/videos are saved to `./media`. On Docker that's a volume. On hosts without a
-persistent disk (Vercel etc.) add a storage adapter, e.g. `@payloadcms/storage-s3` (S3/R2) — 10 lines in `payload.config.ts`.
 
 ### Changing the data model
 Edit a collection/global → `pnpm generate:types` → `pnpm payload migrate:create <name>` → commit the new file in `src/migrations`.

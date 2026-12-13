@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import React from 'react'
 
 import { getSiteData, asMedia, mediaUrl } from '@/lib/data'
+import { siteUrl } from '@/lib/siteUrl'
 import { htmlLang, isLocale, locales } from '@/i18n'
 import '../globals.css'
 
@@ -14,7 +15,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params
   if (!isLocale(locale)) return {}
   const { settings } = await getSiteData(locale)
-  const site = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
+  const site = siteUrl()
   const og = mediaUrl(asMedia(settings.ogImage), 'hero')
   const title = settings.seoTitle || settings.brandName
   return {

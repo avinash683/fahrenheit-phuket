@@ -19,6 +19,7 @@ import { Visit } from '@/components/Visit'
 import type { SectionType } from '@/globals/HomePage'
 import { getDict, isLocale, type Dict } from '@/i18n'
 import { formatTHB, getSiteData } from '@/lib/data'
+import { siteUrl } from '@/lib/siteUrl'
 
 // Everything comes from the admin, so always render fresh.
 export const dynamic = 'force-dynamic'
@@ -141,7 +142,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     description: settings.seoDescription ?? undefined,
     telephone: settings.phone ?? undefined,
     address: settings.address ?? undefined,
-    url: process.env.NEXT_PUBLIC_SERVER_URL,
+    url: siteUrl(),
     sameAs: settings.instagram ? [`https://instagram.com/${settings.instagram.replace('@', '')}`] : undefined,
     openingHoursSpecification: (settings.hours ?? []).map((h) => ({
       '@type': 'OpeningHoursSpecification',

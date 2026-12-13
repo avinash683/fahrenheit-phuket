@@ -17,16 +17,28 @@ async function isEmpty(collection: 'users' | 'facilities' | 'passes' | 'treatmen
   return totalDocs === 0
 }
 
+// Seed only an empty database (first deploy). FORCE_SEED=1 refreshes the starter texts —
+// careful: that overwrites Home page and Contact settings edited in the admin.
+const alreadySeeded = (await payload.count({ collection: 'passes', overrideAccess: true })).totalDocs > 0
+if (alreadySeeded && !process.env.FORCE_SEED) {
+  log('Database already has content — nothing to do.')
+  process.exit(0)
+}
+
 // ── First admin ────────────────────────────────────────────────
 if (await isEmpty('users')) {
-  const email = process.env.SEED_ADMIN_EMAIL || 'admin@fahrenheit-phuket.com'
-  const password = process.env.SEED_ADMIN_PASSWORD || 'ChangeMe-' + Math.random().toString(36).slice(2, 10)
-  await payload.create({
-    collection: 'users',
-    data: { email, password, name: 'Avinash', role: 'admin' },
-    overrideAccess: true,
-  })
-  log(`Admin created → ${email} / ${password}  (change this password after first login)`)
+  const email = process.env.SEED_ADMIN_EMAIL
+  const password = process.env.SEED_ADMIN_PASSWORD
+  if (email && password) {
+    await payload.create({
+      collection: 'users',
+      data: { email, password, name: process.env.SEED_ADMIN_NAME || 'Admin', role: 'admin' },
+      overrideAccess: true,
+    })
+    log(`Admin created → ${email} (password from SEED_ADMIN_PASSWORD)`)
+  } else {
+    log('No SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD set — open /admin and create the first user there.')
+  }
 }
 
 // ── Brand photos (from the Fahrenheit brand identity PDF) ──────
